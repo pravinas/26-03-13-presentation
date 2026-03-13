@@ -401,6 +401,30 @@ div.initial_prompt { display: none; visibility: hidden }
   div.slide.first-slide { page-break-before: avoid }
 }
 
-#whole-reference-code {
+#whole-cc-pseudo {
   .sourceCode {font-size: 12pt;}
 }
+
+#example-arm {
+    .float {float:left; padding:20px; margin-left:50px;}
+    img {max-height:600px; height:auto; width:auto;}
+}
+
+#algorithm-breakdown {
+    ul {float:left; word-wrap:break-word; margin-right:10px;}
+    #mainCC {float:right; margin-left:10px; font-size:14pt;}
+}
+
+#discussion {
+    p {text-align: center;}
+}
+
+#fkcode {
+    font-size: 16pt;
+}
+
+#capsule_collide-einsum {
+    .float {float:left; padding:20px; margin-left:20px;}
+    img {max-height:600px; height:auto; width:auto;}
+}
+

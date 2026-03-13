@@ -428,3 +428,28 @@ div.initial_prompt { display: none; visibility: hidden }
     img {max-height:600px; height:auto; width:auto;}
 }
 
+.figcaption {
+    font-size:11pt;
+}
+
+#overview {
+    .row {display:flex; align-items:center;}
+.row::after {
+  content: "";
+  clear: both;
+  display: table;
+}
+    .float { float:left; width:33%; }
+}
+
+.float {align-items:center;}
+
+#motion-planning {
+    .row {display:flex; align-items:center;}
+.row::after {
+  content: "";
+  clear: both;
+  display: table;
+}
+    .float { float:left; width:48%; }
+}

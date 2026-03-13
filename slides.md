@@ -6,39 +6,109 @@
 
 ## Motivation
 
-Robots are useful tools, but they can often be both delicate and dangerous. In order to avoid major breakdowns, 
+<div class="row">
 
-![Catastrophic Collision (h/t Yun 2022 et al)](img/collision-avoidance.png)
+![Motion Planning (h/t Akshay Kumar @ Control.com)](img/motion-planning.jpg){ width=600px }
 
-CC is a bottleneck for MP. (Show Radhika's graphs)
+![Collision Checking Bottlenecks (h/t Radhika Ghosal preprint)](img/sts-stats.png){ width=600px }
 
-What problems are we trying to solve by accelerating CC?
+![Catastrophic Collision (h/t Yun 2022 et al)](img/collision-avoidance.png){ width=600px }
+
+</div>
 
 ::: notes
 TODO: Clean up and expand
+Robot motion planning
+Robots are useful tools, but they can often be both delicate and dangerous. In order to avoid major breakdowns, collision checking.
+CC is a bottleneck for MP. (Show Radhika's graphs)
+What problems are we trying to solve by accelerating CC?
+have to move through space
 :::
 
-## Why EDGE?
+# Overview
 
+## Motivation
+
+![Collision Checking Bottlenecks (h/t Radhika Ghosal preprint)](img/sts-stats.png){ width=800px }
+
+![MotionBenchMaker Dataset](img/mbm.png){ width=600px }
+
+
+# Why EDGE?
+
+Obstacles are represented as **occupancy grids** with high levels of **structured sparsity**.
+
+::: notes
+There can often be on the order of 300K-1M data points in a point cloud.
+:::
+
+The solution the robotics community has landed on is **Octrees** - a k-d tree representation of spatially organized data.
+
+![Octree diagram (h/t Korea Computer Graphics Journal)](img/octree.gif)
 
 # Motion Planning
+
+
+<div class="row">
+![Probabalistic Roadmap (PRM)](img/prm.png)
+
+![Rapidly-Exploring Random Trees (RRT\*)](img/rrt.png)
+</div>
+
+<div class="figcaption">Both images from mathworks</div>
+
 ::: notes
 high level description of what is involved
 
 mention SBMP algs (RRT, PRM, etc)
+
+some examples of motion planning algorithms.
+Emphasize that there are different ways to get from start to end goal
 :::
 
-# Collision Checking
+# Prior Work - Murray 2016
+
+![PRM Acceleration](img/murray_prm.png)
+
+# Prior Work - Shah 2023
+
+![Robot Arm Path -- Are there collisions?](img/shah_collisions.png)
+
+![Planning in C-Space](img/shah_2023_cc_cspace.png)
 
 ::: notes
+shah found parallelism
+
+# Prior Work - Neuman 2021
+
+![Calculating FK with Limb Topology](img/neuman.png)
+
+::: notes
+# Collision Checking
+
+![Catastrophic Collision (h/t Yun 2022 et al)](img/collision-avoidance.png){ width=600px }
+
 TODO: explainer on what is cc
 :::
 
 # Configuration Space
 
+For the following einsum, an important concept is the conversion between **configuration space** and **physical space**. 
+
+The configuration space is the list of values (in the following example, joint angles) that specifies the configuration of the robot. It is typically a higher dimension than physical space, since there are many ways the arm can bend while keeping the end effector (the "hand" of the arm) in the same 3D location.
+
+::: notes
+
+c-space vs physical space. mapping is important.
+
+:::
+
+
 # Example Arm
 
+<div style="align:center">
 ![UR15 Arm Schematic](img/ur15-kinematicoverview.png) 
+</div>
 
 ::: notes
 example of robot arm in collision and not in collision
@@ -46,7 +116,7 @@ example of robot arm in collision and not in collision
 trying to detect if any part of this robot arm is going to hit an obstacle
 
 TODO: clean up
-:::
+
 
 # Related Work
 
@@ -57,8 +127,6 @@ There's beginning to be interest in accelerating CC in arch+robo communities
 - Murray et al[both RSS and MICRO]
 - RMC [ASPLOS]
 
-::: notes
-TODO: expand and clean up - make the point of connection b/w communities
 :::
 
 # Algorithm Breakdown
@@ -171,8 +239,13 @@ PROP\_VALS_{n} &= n \div K \\
 PROP\_DIFF_{d,n} &= DIFF_{d} \times PROP\_VALS_{n} \\
 &\scriptstyle{\quad \triangleright \text{Construct interpolated path point}} \\
 PATH\_CS_{d,n} &= START_{d} + PROP\_DIFF_{d,n} \\
+JOINTS_{n, d, x} &= FORWARD\_KINEMATICS(PATH\_CS_{d,n}) \\
 \end{aligned}
 $$
+
+::: notes 
+n vs K -- input value?
+:::
 
 # `forward_kinematics` Einsum Summary
 
@@ -314,6 +387,22 @@ def capsule_collide(a, b, obstacles, r=0.1, step_size=1.0): #This is our bear tr
     collides_with_point = lambda point: dist_to_segment_squared(point, a,b) < r*r
     return np.any(map(collides_with_point, map(obst_index_to_position, obstacles.indices(3))))
 ```
+
+::: notes
+
+CONTINUOUS TENSOR ABSTRACTION
+
+hyperrectangular boxes are very easy to represent
+
+look at signed distance field representations -- are there easier mathematical representations? is the robot about to intersect with itself?
+
+putting the coordinates in physical space into the values forces a sort of quantization.
+
+think beyond the piecewise constant restriction in the continuous tensor abstraction
+
+
+axelforge timeloop successor
+:::
 
 # `capsule_collide` Einsum
 

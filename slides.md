@@ -6,7 +6,9 @@
 
 ## Motivation
 
-Abstractly: CC is necessary to avoid catastrophic failures.
+Robots are useful tools, but they can often be both delicate and dangerous. In order to avoid major breakdowns, 
+
+![Catastrophic Collision (h/t Yun 2022 et al)](img/collision-avoidance.png)
 
 CC is a bottleneck for MP. (Show Radhika's graphs)
 
@@ -350,6 +352,10 @@ COLLIDEFREE_{n,d} &= L2PAB_{n,d,l} < RSQ :: \bigvee (ANY)\\
 VALID\_PATH &= COLLIDEFREE_{n,d} :: \bigvee \text{AND}(\cap)
 \end{aligned}
 $$
+
+# Roofline Plot
+
+![Roofline Plot (h/t Toluwa)](img/roofline-plot.png)
 
 # future work/problems
 
